@@ -62,10 +62,13 @@ final class cover_test extends \advanced_testcase {
             'fullname' => 'INTRODUÇÃO À INFORMÁTICA / TECNOLOGIA EM ANÁLISE E DESENVOLVIMENTO DE SISTEMAS / 1º semestre / 2027/1']);
         $this->assertNotNull(cover::find($moved));
 
+        // Prime the course image cache with "no image", as the dashboard would, before applying.
+        $this->assertEmpty(\cache::make('core', 'course_image')->get($course->id));
         $this->assertNotNull(cover::find($course));
         $this->assertNull(cover::find($other));
         $this->assertTrue(cover::apply($course));
         $this->assertTrue(cover::has_image($course->id));
+        $this->assertNotEmpty(\cache::make('core', 'course_image')->get($course->id), 'The cached image is refreshed.');
         $this->assertFalse(cover::apply($course), 'An existing image is never replaced.');
     }
 

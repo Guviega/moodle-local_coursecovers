@@ -143,6 +143,8 @@ class cover {
             'itemid' => 0,
             'filepath' => '/',
         ], $file);
+        // Dashboard and "My courses" read the image from this cache; core's update_course() clears it the same way.
+        \cache::make('core', 'course_image')->delete($course->id);
         return true;
     }
 }
