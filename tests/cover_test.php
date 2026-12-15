@@ -35,20 +35,25 @@ final class cover_test extends \advanced_testcase {
         $this->assertSame('Introdução À Informática', cover::subject('2027/1 - Introdução À Informática - OSO-ADS101'));
         $this->assertSame('Prática de Guiamento - Regional', cover::subject('2027/1 - Prática de Guiamento - Regional - OSO-1'));
         $this->assertSame('Libras', cover::subject('Libras'));
+        $this->assertSame('PRÁTICA DE GUIAMENTO REGIONAL/RS II',
+            cover::subject('PRÁTICA DE GUIAMENTO REGIONAL/RS II / GUIA DE TURISMO / 2º semestre / 2026/2'));
     }
 
     public function test_find_and_apply(): void {
         $this->resetAfterTest();
-        $program = $this->getDataGenerator()->create_category(['name' => 'Análise E Desenvolvimento De Sistemas']);
-        $semester = $this->getDataGenerator()->create_category(['name' => 'Semestre 1', 'parent' => $program->id]);
+        // Layout on IFRS Osório: Program / Year-period / Semester.
+        $program = $this->getDataGenerator()->create_category(['name' => 'Tecnologia em Análise e Desenvolvimento de Sistemas']);
+        $period = $this->getDataGenerator()->create_category(['name' => '2027/1', 'parent' => $program->id]);
+        $semester = $this->getDataGenerator()->create_category(['name' => '1º Semestre', 'parent' => $period->id]);
         get_file_storage()->create_file_from_string([
             'contextid' => \context_system::instance()->id, 'component' => 'local_coursecovers', 'filearea' => 'covers',
-            'itemid' => 0, 'filepath' => '/Análise e Desenvolvimento de Sistemas/1º Semestre/',
+            'itemid' => 0, 'filepath' => '/Tecnologia em Análise e Desenvolvimento de Sistemas/1º Semestre/',
             'filename' => 'Introdução à Informática.png',
         ], base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='));
 
         $course = $this->getDataGenerator()->create_course(
-            ['category' => $semester->id, 'fullname' => '2027/1 - Introdução À Informática - OSO-ADS101']);
+            ['category' => $semester->id,
+            'fullname' => 'INTRODUÇÃO À INFORMÁTICA / TECNOLOGIA EM ANÁLISE E DESENVOLVIMENTO DE SISTEMAS / 1º semestre / 2027/1']);
         $other = $this->getDataGenerator()->create_course(['category' => $semester->id, 'fullname' => 'Sem capa']);
 
         $this->assertNotNull(cover::find($course));

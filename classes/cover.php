@@ -36,28 +36,41 @@ class cover {
     }
 
     /**
-     * Subject name: SIGAA courses are named "2027/1 - Subject - CODE"; other courses use the whole name.
+     * Subject name from the course full name.
+     *
+     * Formats: "SUBJECT / PROGRAM / 2º semestre / 2026/2" (SIGAA on IFRS Osório),
+     * "2027/1 - Subject - CODE" (upstream SIGAA plugin), or just the subject.
      *
      * @param string $fullname
      * @return string
      */
     public static function subject(string $fullname): string {
+        if (strpos($fullname, ' / ') !== false) {
+            return explode(' / ', $fullname)[0];
+        }
         $parts = explode(' - ', $fullname);
         return count($parts) >= 3 ? implode(' - ', array_slice($parts, 1, -1)) : $fullname;
     }
 
     /**
-     * Program name: the course category, or its parent when the category is "Semestre N" (SIGAA layout).
+     * Normalised names of the course category and all its parents: the program folder may match any of them,
+     * whatever sits in between (year, period, "2º Semestre", "Optativas").
      *
      * @param \stdClass $course
-     * @return string
+     * @return string[]
      */
-    public static function program(\stdClass $course): string {
+    public static function programs(\stdClass $course): array {
         $category = \core_course_category::get($course->category, IGNORE_MISSING, true);
-        if ($category && $category->parent && preg_match('/^semestre \d+$/', self::normalize($category->name))) {
-            $category = \core_course_category::get($category->parent, IGNORE_MISSING, true);
+        if (!$category) {
+            return [];
         }
-        return $category ? $category->name : '';
+        $names = [];
+        foreach (array_merge($category->get_parents(), [$category->id]) as $id) {
+            if ($cat = \core_course_category::get($id, IGNORE_MISSING, true)) {
+                $names[] = self::normalize($cat->name);
+            }
+        }
+        return $names;
     }
 
     /**
@@ -79,16 +92,16 @@ class cover {
      * @return \stored_file|null
      */
     public static function find(\stdClass $course, ?array $files = null): ?\stored_file {
-        $program = self::normalize(self::program($course));
+        $programs = self::programs($course);
         $subject = self::normalize(self::subject($course->fullname));
-        if ($program === '' || $subject === '') {
+        if (!$programs || $subject === '') {
             return null;
         }
         // shortcut: the first file wins when a program has two subjects with the same name in different folders.
         foreach ($files ?? self::files() as $file) {
             $folder = explode('/', trim($file->get_filepath(), '/'))[0];
             $name = pathinfo($file->get_filename(), PATHINFO_FILENAME);
-            if (self::normalize($folder) === $program && self::normalize($name) === $subject) {
+            if (in_array(self::normalize($folder), $programs, true) && self::normalize($name) === $subject) {
                 return $file;
             }
         }
