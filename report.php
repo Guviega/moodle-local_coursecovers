@@ -52,7 +52,7 @@ foreach (get_courses('all', 'c.fullname ASC', 'c.id, c.fullname, c.category') as
     $found += $file ? 1 : 0;
     $table->data[] = [
         html_writer::link(new moodle_url('/course/view.php', ['id' => $course->id]), format_string($course->fullname)),
-        s(cover::program($course)),
+        s(core_course_category::get($course->category, IGNORE_MISSING, true)?->get_nested_name(false) ?? ''),
         s(cover::subject($course->fullname)),
         $file ? s($file->get_filepath() . $file->get_filename()) : get_string('nocover', 'local_coursecovers'),
     ];
