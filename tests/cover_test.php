@@ -1,0 +1,60 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+namespace local_coursecovers;
+
+/**
+ * Tests for the cover matching.
+ *
+ * @package    local_coursecovers
+ * @copyright  2026 IFRS Campus Osório
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \local_coursecovers\cover
+ */
+final class cover_test extends \advanced_testcase {
+    public function test_normalize(): void {
+        $this->assertSame('introducao a informatica', cover::normalize('Introdução À Informática'));
+        $this->assertSame('lingua brasileira de sinais', cover::normalize('Língua Brasileira de Sinais (LIBRAS)'));
+        $this->assertSame(cover::normalize('Arte e Cultura aplicadas ao Turismo Regional/RS'),
+            cover::normalize('Arte e Cultura aplicadas ao Turismo Regional-RS'));
+    }
+
+    public function test_subject(): void {
+        $this->assertSame('Introdução À Informática', cover::subject('2027/1 - Introdução À Informática - OSO-ADS101'));
+        $this->assertSame('Prática de Guiamento - Regional', cover::subject('2027/1 - Prática de Guiamento - Regional - OSO-1'));
+        $this->assertSame('Libras', cover::subject('Libras'));
+    }
+
+    public function test_find_and_apply(): void {
+        $this->resetAfterTest();
+        $program = $this->getDataGenerator()->create_category(['name' => 'Análise E Desenvolvimento De Sistemas']);
+        $semester = $this->getDataGenerator()->create_category(['name' => 'Semestre 1', 'parent' => $program->id]);
+        get_file_storage()->create_file_from_string([
+            'contextid' => \context_system::instance()->id, 'component' => 'local_coursecovers', 'filearea' => 'covers',
+            'itemid' => 0, 'filepath' => '/Análise e Desenvolvimento de Sistemas/1º Semestre/',
+            'filename' => 'Introdução à Informática.png',
+        ], base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='));
+
+        $course = $this->getDataGenerator()->create_course(
+            ['category' => $semester->id, 'fullname' => '2027/1 - Introdução À Informática - OSO-ADS101']);
+        $other = $this->getDataGenerator()->create_course(['category' => $semester->id, 'fullname' => 'Sem capa']);
+
+        $this->assertNotNull(cover::find($course));
+        $this->assertNull(cover::find($other));
+        $this->assertTrue(cover::apply($course));
+        $this->assertTrue(cover::has_image($course->id));
+        $this->assertFalse(cover::apply($course), 'An existing image is never replaced.');
+    }
+}
