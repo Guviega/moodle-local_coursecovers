@@ -26,3 +26,5 @@ defined('MOODLE_INTERNAL') || die();
 
 $string['pluginname'] = 'Capas das disciplinas';
 $string['privacy:metadata'] = 'O plugin Capas das disciplinas não armazena dados pessoais.';
+$string['covers'] = 'Capas';
+$string['covers_desc'] = 'Pastas <code>Nome do curso/qualquer subpasta/Nome da disciplina.jpg</code>. A pasta do curso deve ter o nome da categoria do curso no Moodle (ou da categoria-pai, quando a categoria é "Semestre N"); o nome do arquivo deve ser o nome da disciplina. Acentos, maiúsculas, pontuação e texto entre parênteses são ignorados. Você pode enviar um ZIP e descompactá-lo aqui; depois apague o ZIP.';
