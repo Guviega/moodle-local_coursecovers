@@ -26,3 +26,5 @@ defined('MOODLE_INTERNAL') || die();
 
 $string['pluginname'] = 'Course covers';
 $string['privacy:metadata'] = 'The Course covers plugin does not store any personal data.';
+$string['covers'] = 'Covers';
+$string['covers_desc'] = 'Folders <code>Course name/any subfolder/Subject name.jpg</code>. The course folder must match the course category name in Moodle (or its parent, when the category is "Semestre N"); the file name must match the subject name. Accents, case, punctuation and text in parentheses are ignored. You can upload a ZIP and extract it here, then delete the ZIP.';
