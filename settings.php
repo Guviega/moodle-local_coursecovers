@@ -35,4 +35,6 @@ if ($hassiteconfig) {
         ['maxfiles' => -1, 'subdirs' => 1, 'maxbytes' => 0, 'accepted_types' => ['web_image', '.zip']]
     ));
     $ADMIN->add('localplugins', $settings);
+    $ADMIN->add('localplugins', new admin_externalpage('local_coursecovers_report',
+        new lang_string('report', 'local_coursecovers'), new moodle_url('/local/coursecovers/report.php')));
 }
