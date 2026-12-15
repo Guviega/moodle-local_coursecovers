@@ -10,7 +10,9 @@ A pasta de origem contém uma pasta por curso. Os ZIPs mantêm a pasta do curso 
 param(
     [string]$Origem = (Join-Path $PSScriptRoot '..\..'),
     [string]$Destino = (Join-Path $PSScriptRoot '..\dist\capas'),
-    [int]$Qualidade = 85
+    [int]$Qualidade = 80,
+    # Course images show at ~400 px; 1024 px keeps them sharp and halves the upload.
+    [int]$Largura = 1024
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
@@ -29,7 +31,13 @@ Get-ChildItem $Origem -Recurse -Filter *.png | ForEach-Object {
     $out = Join-Path $tmp ([IO.Path]::ChangeExtension($rel, '.jpg'))
     New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null
     $img = [System.Drawing.Image]::FromFile($_.FullName)
-    try { $img.Save($out, $codec, $params) } finally { $img.Dispose() }
+    $w = [math]::Min($Largura, $img.Width)
+    $h = [int]($img.Height * $w / $img.Width)
+    $bmp = New-Object System.Drawing.Bitmap $w, $h
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+    try { $g.DrawImage($img, 0, 0, $w, $h); $bmp.Save($out, $codec, $params) }
+    finally { $g.Dispose(); $bmp.Dispose(); $img.Dispose() }
     $total++
 }
 
