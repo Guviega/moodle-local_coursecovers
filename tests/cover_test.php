@@ -57,4 +57,12 @@ final class cover_test extends \advanced_testcase {
         $this->assertTrue(cover::has_image($course->id));
         $this->assertFalse(cover::apply($course), 'An existing image is never replaced.');
     }
+
+    public function test_course_created_queues_task(): void {
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course();
+        $tasks = \core\task\manager::get_adhoc_tasks(task\apply_cover::class);
+        $this->assertCount(1, $tasks);
+        $this->assertEquals($course->id, reset($tasks)->get_custom_data()->courseid);
+    }
 }
