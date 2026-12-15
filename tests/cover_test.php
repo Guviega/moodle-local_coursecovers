@@ -56,6 +56,12 @@ final class cover_test extends \advanced_testcase {
             'fullname' => 'INTRODUÇÃO À INFORMÁTICA / TECNOLOGIA EM ANÁLISE E DESENVOLVIMENTO DE SISTEMAS / 1º semestre / 2027/1']);
         $other = $this->getDataGenerator()->create_course(['category' => $semester->id, 'fullname' => 'Sem capa']);
 
+        // Another category tree (e.g. "Superior / Análise e Desenvolvimento de Sistemas"): the program comes from the name.
+        $othertree = $this->getDataGenerator()->create_category(['name' => 'Análise e Desenvolvimento de Sistemas']);
+        $moved = $this->getDataGenerator()->create_course(['category' => $othertree->id,
+            'fullname' => 'INTRODUÇÃO À INFORMÁTICA / TECNOLOGIA EM ANÁLISE E DESENVOLVIMENTO DE SISTEMAS / 1º semestre / 2027/1']);
+        $this->assertNotNull(cover::find($moved));
+
         $this->assertNotNull(cover::find($course));
         $this->assertNull(cover::find($other));
         $this->assertTrue(cover::apply($course));

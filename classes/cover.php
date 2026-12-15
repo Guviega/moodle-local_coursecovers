@@ -53,24 +53,27 @@ class cover {
     }
 
     /**
-     * Normalised names of the course category and all its parents: the program folder may match any of them,
-     * whatever sits in between (year, period, "2º Semestre", "Optativas").
+     * Normalised program names the folder may match: the course category and all its parents
+     * (whatever sits in between: year, period, "2º Semestre", "Optativas"), plus the program in the
+     * SIGAA full name "SUBJECT / PROGRAM / 2º semestre / 2026/2", which survives category reorganisations.
      *
      * @param \stdClass $course
      * @return string[]
      */
     public static function programs(\stdClass $course): array {
-        $category = \core_course_category::get($course->category, IGNORE_MISSING, true);
-        if (!$category) {
-            return [];
-        }
         $names = [];
-        foreach (array_merge($category->get_parents(), [$category->id]) as $id) {
-            if ($cat = \core_course_category::get($id, IGNORE_MISSING, true)) {
-                $names[] = self::normalize($cat->name);
+        if ($category = \core_course_category::get($course->category, IGNORE_MISSING, true)) {
+            foreach (array_merge($category->get_parents(), [$category->id]) as $id) {
+                if ($cat = \core_course_category::get($id, IGNORE_MISSING, true)) {
+                    $names[] = self::normalize($cat->name);
+                }
             }
         }
-        return $names;
+        $parts = explode(' / ', $course->fullname);
+        if (count($parts) >= 2) {
+            $names[] = self::normalize($parts[1]);
+        }
+        return array_values(array_filter($names));
     }
 
     /**
