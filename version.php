@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_coursecovers';
-$plugin->version   = 2026121502;
+$plugin->version   = 2026121503;
 $plugin->requires  = 2022112800; // Moodle 4.1.
 $plugin->maturity  = MATURITY_BETA;
-$plugin->release   = '0.1.1';
+$plugin->release   = '0.1.2';
